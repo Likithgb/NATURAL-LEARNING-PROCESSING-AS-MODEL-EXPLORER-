@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Analytics - ML Model Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .chart-container:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        .metric-card {
+            background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+            color: white;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.3);
+        }
+        .performance-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">ML</span>
+                    </div>
+                    <h1 class="text-xl font-bold text-slate-800">Model Explorer</h1>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-slate-600 hover:text-blue-600 transition-colors">Models</a>
+                    <a href="datasets.html" class="text-slate-600 hover:text-blue-600 transition-colors">Datasets</a>
+                    <a href="performance.html" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">Performance</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="performance-hero min-h-[50vh] flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="text-center text-white">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 opacity-0" id="hero-title">
+                    Performance <span class="text-blue-400">Analytics</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-slate-300 mb-8 max-w-3xl mx-auto opacity-0" id="hero-subtitle">
+                    Compare model performance across different metrics and tasks with interactive visualizations
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Metrics -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Key Performance Metrics</h2>
+                <p class="text-xl text-slate-600 max-w-2xl mx-auto">
+                    Monitor the most important metrics for model evaluation and comparison
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                <div class="metric-card p-6 opacity-0" id="metric-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Average Accuracy</h3>
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">82.4%</div>
+                    <div class="text-sm opacity-90">Across all models</div>
+                </div>
+
+                <div class="metric-card p-6 opacity-0" id="metric-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Model Efficiency</h3>
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">0.34ms</div>
+                    <div class="text-sm opacity-90">Average inference time</div>
+                </div>
+
+                <div class="metric-card p-6 opacity-0" id="metric-3">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Model Size</h3>
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">156MB</div>
+                    <div class="text-sm opacity-90">Average model size</div>
+                </div>
+
+                <div class="metric-card p-6 opacity-0" id="metric-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Active Models</h3>
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">24</div>
+                    <div class="text-sm opacity-90">Models in comparison</div>
+                </div>
+            </div>
+
+            <!-- Performance Controls -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <select id="metric-selector" class="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <option value="accuracy">Accuracy</option>
+                    <option value="speed">Inference Speed</option>
+                    <option value="size">Model Size</option>
+                    <option value="efficiency">Efficiency Score</option>
+                </select>
+                
+                <select id="category-selector" class="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <option value="all">All Categories</option>
+                    <option value="cv">Computer Vision</option>
+                    <option value="nlp">Natural Language</option>
+                    <option value="audio">Audio & Speech</option>
+                </select>
+                
+                <button onclick="updateCharts()" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                    Update Charts
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Charts -->
+    <section class="py-20 bg-slate-100">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Interactive Performance Charts</h2>
+                <p class="text-xl text-slate-600 max-w-2xl mx-auto">
+                    Visualize and compare model performance across different dimensions
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Accuracy Comparison Chart -->
+                <div class="chart-container p-6 opacity-0" id="chart-1">
+                    <h3 class="text-xl font-semibold text-slate-800 mb-4">Model Accuracy Comparison</h3>
+                    <div id="accuracy-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+
+                <!-- Speed vs Accuracy Scatter -->
+                <div class="chart-container p-6 opacity-0" id="chart-2">
+                    <h3 class="text-xl font-semibold text-slate-800 mb-4">Speed vs Accuracy Trade-off</h3>
+                    <div id="scatter-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+
+                <!-- Model Size Distribution -->
+                <div class="chart-container p-6 opacity-0" id="chart-3">
+                    <h3 class="text-xl font-semibold text-slate-800 mb-4">Model Size Distribution</h3>
+                    <div id="size-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+
+                <!-- Performance Over Time -->
+                <div class="chart-container p-6 opacity-0" id="chart-4">
+                    <h3 class="text-xl font-semibold text-slate-800 mb-4">Performance Evolution</h3>
+                    <div id="timeline-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Performance Table -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Detailed Performance Metrics</h2>
+                <p class="text-xl text-slate-600 max-w-2xl mx-auto">
+                    Comprehensive comparison of all models across key performance indicators
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-slate-800">Model</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-slate-800">Category</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-slate-800">Accuracy</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-slate-800">Speed (ms)</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-slate-800">Size (MB)</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-slate-800">Parameters</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-slate-800">Efficiency</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200" id="performance-table">
+                            <!-- Table content will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">ML</span>
+                </div>
+                <h3 class="text-xl font-bold">Model Explorer</h3>
+            </div>
+            <p class="text-slate-400 mb-6">Explore the world of pretrained machine learning models and datasets</p>
+            <p class="text-sm text-slate-500">© 2024 ML Model Explorer. Built for demonstration purposes.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Performance data
+        const performanceData = [
+            { name: 'ResNet-50', category: 'cv', accuracy: 76.1, speed: 8.5, size: 98, parameters: '25.6M', efficiency: 78 },
+            { name: 'YOLOv8', category: 'cv', accuracy: 53.9, speed: 0.4, size: 22, parameters: '11.1M', efficiency: 85 },
+            { name: 'Vision Transformer', category: 'cv', accuracy: 81.8, speed: 12.3, size: 330, parameters: '86.6M', efficiency: 82 },
+            { name: 'BERT-Base', category: 'nlp', accuracy: 79.6, speed: 15.2, size: 440, parameters: '110M', efficiency: 78 },
+            { name: 'GPT-3.5', category: 'nlp', accuracy: 70.0, speed: 45.8, size: 700, parameters: '175B', efficiency: 88 },
+            { name: 'T5-Base', category: 'nlp', accuracy: 83.4, speed: 18.7, size: 850, parameters: '220M', efficiency: 81 },
+            { name: 'Whisper-Base', category: 'audio', accuracy: 94.2, speed: 6.8, size: 300, parameters: '74M', efficiency: 84 },
+            { name: 'wav2vec 2.0', category: 'audio', accuracy: 96.6, speed: 9.2, size: 380, parameters: '95M', efficiency: 87 }
+        ];
+
+        // Initialize animations
+        function initPerformanceAnimations() {
+            // Hero animations
+            anime.timeline({
+                easing: 'easeOutExpo',
+                duration: 1000
+            })
+            .add({
+                targets: '#hero-title',
+                opacity: [0, 1],
+                translateY: [50, 0],
+                delay: 500
+            })
+            .add({
+                targets: '#hero-subtitle',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                delay: 200
+            }, '-=800');
+
+            // Metric cards animation
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach((card, index) => {
+                anime({
+                    targets: card,
+                    opacity: [0, 1],
+                    translateY: [50, 0],
+                    delay: index * 100 + 300,
+                    duration: 800,
+                    easing: 'easeOutExpo'
+                });
+            });
+
+            // Chart containers animation
+            const chartContainers = document.querySelectorAll('.chart-container');
+            chartContainers.forEach((container, index) => {
+                anime({
+                    targets: container,
+                    opacity: [0, 1],
+                    translateY: [30, 0],
+                    delay: index * 200 + 500,
+                    duration: 600,
+                    easing: 'easeOutExpo'
+                });
+            });
+        }
+
+        // Initialize charts
+        function initCharts() {
+            initAccuracyChart();
+            initScatterChart();
+            initSizeChart();
+            initTimelineChart();
+            populatePerformanceTable();
+        }
+
+        // Accuracy comparison chart
+        function initAccuracyChart() {
+            const chart = echarts.init(document.getElementById('accuracy-chart'));
+            
+            const models = performanceData.map(d => d.name);
+            const accuracy = performanceData.map(d => d.accuracy);
+            const colors = performanceData.map(d => {
+                switch(d.category) {
+                    case 'cv': return '#3b82f6';
+                    case 'nlp': return '#8b5cf6';
+                    case 'audio': return '#06b6d4';
+                    default: return '#6b7280';
+                }
+            });
+
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    },
+                    formatter: function(params) {
+                        const data = params[0];
+                        return `${data.name}<br/>Accuracy: ${data.value}%`;
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: models,
+                    axisLabel: {
+                        rotate: 45,
+                        fontSize: 10
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Accuracy (%)',
+                    min: 0,
+                    max: 100
+                },
+                series: [{
+                    name: 'Accuracy',
+                    type: 'bar',
+                    data: accuracy.map((val, idx) => ({
+                        value: val,
+                        itemStyle: { color: colors[idx] }
+                    })),
+                    barWidth: '60%'
+                }]
+            };
+
+            chart.setOption(option);
+        }
+
+        // Speed vs Accuracy scatter plot
+        function initScatterChart() {
+            const chart = echarts.init(document.getElementById('scatter-chart'));
+            
+            const data = performanceData.map(d => [d.speed, d.accuracy, d.name, d.category]);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        const [speed, accuracy, name, category] = params.data;
+                        return `${name}<br/>Speed: ${speed}ms<br/>Accuracy: ${accuracy}%<br/>Category: ${category.toUpperCase()}`;
+                    }
+                },
+                legend: {
+                    data: ['Computer Vision', 'Natural Language', 'Audio & Speech'],
+                    bottom: 10
+                },
+                grid: {
+                    left: '3%',
+                    right: '7%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    name: 'Inference Speed (ms)',
+                    nameLocation: 'middle',
+                    nameGap: 30
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Accuracy (%)',
+                    nameLocation: 'middle',
+                    nameGap: 40
+                },
+                series: [
+                    {
+                        name: 'Computer Vision',
+                        type: 'scatter',
+                        data: data.filter(d => d[3] === 'cv'),
+                        itemStyle: { color: '#3b82f6' },
+                        symbolSize: 20
+                    },
+                    {
+                        name: 'Natural Language',
+                        type: 'scatter',
+                        data: data.filter(d => d[3] === 'nlp'),
+                        itemStyle: { color: '#8b5cf6' },
+                        symbolSize: 20
+                    },
+                    {
+                        name: 'Audio & Speech',
+                        type: 'scatter',
+                        data: data.filter(d => d[3] === 'audio'),
+                        itemStyle: { color: '#06b6d4' },
+                        symbolSize: 20
+                    }
+                ]
+            };
+
+            chart.setOption(option);
+        }
+
+        // Model size distribution chart
+        function initSizeChart() {
+            const chart = echarts.init(document.getElementById('size-chart'));
+            
+            const sizeData = performanceData.map(d => ({
+                name: d.name,
+                value: d.size,
+                category: d.category
+            }));
+            
+            const option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        return `${params.name}<br/>Size: ${params.value}MB<br/>Category: ${params.data.category.toUpperCase()}`;
+                    }
+                },
+                series: [{
+                    name: 'Model Size',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['50%', '50%'],
+                    data: sizeData.map(d => ({
+                        ...d,
+                        itemStyle: {
+                            color: d.category === 'cv' ? '#3b82f6' :
+                                   d.category === 'nlp' ? '#8b5cf6' : '#06b6d4'
+                        }
+                    })),
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+
+            chart.setOption(option);
+        }
+
+        // Performance timeline chart
+        function initTimelineChart() {
+            const chart = echarts.init(document.getElementById('timeline-chart'));
+            
+            const timelineData = [
+                { year: '2015', accuracy: 76.1, model: 'ResNet-50' },
+                { year: '2018', accuracy: 79.6, model: 'BERT-Base' },
+                { year: '2019', accuracy: 83.4, model: 'T5-Base' },
+                { year: '2020', accuracy: 81.8, model: 'Vision Transformer' },
+                { year: '2020', accuracy: 96.6, model: 'wav2vec 2.0' },
+                { year: '2022', accuracy: 70.0, model: 'GPT-3.5' },
+                { year: '2022', accuracy: 94.2, model: 'Whisper-Base' },
+                { year: '2023', accuracy: 53.9, model: 'YOLOv8' }
+            ];
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        const data = params[0];
+                        return `${data.name}<br/>${data.seriesName}: ${data.value}%<br/>Model: ${timelineData[data.dataIndex].model}`;
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: timelineData.map(d => d.year),
+                    name: 'Year'
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Accuracy (%)',
+                    min: 0,
+                    max: 100
+                },
+                series: [{
+                    name: 'Accuracy',
+                    type: 'line',
+                    data: timelineData.map(d => d.accuracy),
+                    smooth: true,
+                    lineStyle: {
+                        color: '#0ea5e9',
+                        width: 3
+                    },
+                    itemStyle: {
+                        color: '#0ea5e9',
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0,
+                            y: 0,
+                            x2: 0,
+                            y2: 1,
+                            colorStops: [{
+                                offset: 0, color: 'rgba(14, 165, 233, 0.3)'
+                            }, {
+                                offset: 1, color: 'rgba(14, 165, 233, 0.1)'
+                            }]
+                        }
+                    }
+                }]
+            };
+
+            chart.setOption(option);
+        }
+
+        // Populate performance table
+        function populatePerformanceTable() {
+            const tableBody = document.getElementById('performance-table');
+            
+            const tableHTML = performanceData.map(model => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 text-sm font-medium text-slate-800">${model.name}</td>
+                    <td class="px-6 py-4 text-center text-sm text-slate-600">${model.category.toUpperCase()}</td>
+                    <td class="px-6 py-4 text-center text-sm text-slate-600">
+                        <div class="flex items-center justify-center">
+                            <div class="w-16 bg-slate-200 rounded-full h-2 mr-2">
+                                <div class="bg-gradient-to-r from-blue-500 to-teal-500 h-2 rounded-full" style="width: ${model.accuracy}%"></div>
+                            </div>
+                            <span>${model.accuracy}%</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-center text-sm text-slate-600">${model.speed}</td>
+                    <td class="px-6 py-4 text-center text-sm text-slate-600">${model.size}</td>
+                    <td class="px-6 py-4 text-center text-sm text-slate-600">${model.parameters}</td>
+                    <td class="px-6 py-4 text-center text-sm text-slate-600">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${
+                            model.efficiency >= 85 ? 'bg-green-100 text-green-800' :
+                            model.efficiency >= 75 ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-red-100 text-red-800'
+                        }">
+                            ${model.efficiency}%
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+            
+            tableBody.innerHTML = tableHTML;
+        }
+
+        // Update charts based on selections
+        function updateCharts() {
+            const metric = document.getElementById('metric-selector').value;
+            const category = document.getElementById('category-selector').value;
+            
+            // Filter data based on category
+            let filteredData = performanceData;
+            if (category !== 'all') {
+                filteredData = performanceData.filter(d => d.category === category);
+            }
+            
+            // Update charts with filtered data
+            // This would typically involve recreating the charts with new data
+            showNotification(`Updated charts for ${category === 'all' ? 'all categories' : category} showing ${metric}`, 'success');
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-6 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-medium ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'warning' ? 'bg-yellow-500' :
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            anime({
+                targets: notification,
+                translateX: [300, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutExpo'
+            });
+            
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: [0, 300],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInExpo',
+                    complete: () => {
+                        document.body.removeChild(notification);
+                    }
+                });
+            }, 3000);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initPerformanceAnimations();
+            
+            // Delay chart initialization to allow animations
+            setTimeout(() => {
+                initCharts();
+            }, 1000);
+        });
+
+        // Handle window resize for charts
+        window.addEventListener('resize', function() {
+            const charts = [
+                echarts.getInstanceByDom(document.getElementById('accuracy-chart')),
+                echarts.getInstanceByDom(document.getElementById('scatter-chart')),
+                echarts.getInstanceByDom(document.getElementById('size-chart')),
+                echarts.getInstanceByDom(document.getElementById('timeline-chart'))
+            ];
+            
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.resize();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

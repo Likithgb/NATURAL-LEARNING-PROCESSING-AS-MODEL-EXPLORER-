@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datasets Explorer - ML Model Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .dataset-bg { 
+            background-image: url('resources/dataset-bg.jpg'); 
+            background-size: cover; 
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .dataset-card { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .sample-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .stats-bar {
+            background: linear-gradient(90deg, #0ea5e9, #06b6d4);
+            height: 4px;
+            border-radius: 2px;
+            transition: width 1s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">ML</span>
+                    </div>
+                    <h1 class="text-xl font-bold text-slate-800">Model Explorer</h1>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-slate-600 hover:text-blue-600 transition-colors">Models</a>
+                    <a href="datasets.html" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">Datasets</a>
+                    <a href="performance.html" class="text-slate-600 hover:text-blue-600 transition-colors">Performance</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="dataset-bg min-h-[60vh] flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="text-center text-white">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 opacity-0" id="hero-title">
+                    Explore <span class="text-blue-400">Datasets</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-slate-300 mb-8 max-w-3xl mx-auto opacity-0" id="hero-subtitle">
+                    Discover and analyze popular machine learning datasets for training and evaluation
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dataset Categories -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Dataset Categories</h2>
+                <p class="text-xl text-slate-600 max-w-2xl mx-auto">
+                    Browse datasets by type and domain to find the perfect data for your machine learning projects
+                </p>
+            </div>
+
+            <!-- Category Selector -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <button onclick="filterDatasets('all')" class="dataset-category-btn active px-6 py-3 rounded-lg font-medium transition-all bg-blue-600 text-white">
+                    All Datasets
+                </button>
+                <button onclick="filterDatasets('image')" class="dataset-category-btn px-6 py-3 rounded-lg font-medium transition-all bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600">
+                    Image Data
+                </button>
+                <button onclick="filterDatasets('text')" class="dataset-category-btn px-6 py-3 rounded-lg font-medium transition-all bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600">
+                    Text Data
+                </button>
+                <button onclick="filterDatasets('tabular')" class="dataset-category-btn px-6 py-3 rounded-lg font-medium transition-all bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600">
+                    Tabular Data
+                </button>
+                <button onclick="filterDatasets('audio')" class="dataset-category-btn px-6 py-3 rounded-lg font-medium transition-all bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600">
+                    Audio Data
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="max-w-md mx-auto mb-12">
+                <div class="relative">
+                    <input type="text" id="dataset-search" placeholder="Search datasets..." 
+                           class="w-full px-4 py-3 pl-10 pr-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <svg class="absolute left-3 top-3.5 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Dataset Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="datasets-grid">
+                <!-- Image Datasets -->
+                <div class="dataset-card image-dataset card-hover rounded-xl p-6 opacity-0" data-category="image">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">IMG</span>
+                        </div>
+                        <span class="text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full">Classification</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">MNIST</h3>
+                    <p class="text-slate-600 mb-4">Handwritten digit images (0-9) for digit recognition and classification tasks.</p>
+                    
+                    <div class="mb-4">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f8fafc'/%3E%3Ctext x='50' y='50' text-anchor='middle' dy='.3em' font-family='monospace' font-size='40' fill='%23374151'%3E5%3C/text%3E%3C/svg%3E" 
+                             alt="MNIST Sample" class="sample-image">
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">70,000 images</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Resolution</span>
+                            <span class="font-medium">28×28 grayscale</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Classes</span>
+                            <span class="font-medium">10 (digits 0-9)</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">sklearn, TensorFlow</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>95%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 95%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('mnist')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('mnist')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dataset-card image-dataset card-hover rounded-xl p-6 opacity-0" data-category="image">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">IMG</span>
+                        </div>
+                        <span class="text-sm bg-green-100 text-green-800 px-3 py-1 rounded-full">Object Detection</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">CIFAR-10</h3>
+                    <p class="text-slate-600 mb-4">Color images of 10 different classes including vehicles and animals for classification.</p>
+                    
+                    <div class="mb-4">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2387ceeb'/%3E%3Ctext x='50' y='50' text-anchor='middle' dy='.3em' font-family='sans-serif' font-size='12' fill='%23000'%3EAirplane%3C/text%3E%3C/svg%3E" 
+                             alt="CIFAR-10 Sample" class="sample-image">
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">60,000 images</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Resolution</span>
+                            <span class="font-medium">32×32 color</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Classes</span>
+                            <span class="font-medium">10 (vehicles, animals)</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">TensorFlow, PyTorch</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>88%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 88%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('cifar10')" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('cifar10')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dataset-card image-dataset card-hover rounded-xl p-6 opacity-0" data-category="image">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">IMG</span>
+                        </div>
+                        <span class="text-sm bg-purple-100 text-purple-800 px-3 py-1 rounded-full">Large Scale</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">ImageNet</h3>
+                    <p class="text-slate-600 mb-4">Large-scale dataset with over 14 million images across 20,000 categories.</p>
+                    
+                    <div class="mb-4">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23ddd'/%3E%3Ctext x='50' y='50' text-anchor='middle' dy='.3em' font-family='sans-serif' font-size='10' fill='%23666'%3EMultiple Objects%3C/text%3E%3C/svg%3E" 
+                             alt="ImageNet Sample" class="sample-image">
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">14M+ images</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Resolution</span>
+                            <span class="font-medium">Variable</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Classes</span>
+                            <span class="font-medium">20,000+</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">Hugging Face</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>92%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 92%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('imagenet')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('imagenet')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Text Datasets -->
+                <div class="dataset-card text-dataset card-hover rounded-xl p-6 opacity-0" data-category="text">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">TXT</span>
+                        </div>
+                        <span class="text-sm bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">Sentiment Analysis</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">IMDb Reviews</h3>
+                    <p class="text-slate-600 mb-4">Movie reviews labeled as positive or negative for sentiment analysis tasks.</p>
+                    
+                    <div class="mb-4 p-3 bg-slate-50 rounded-lg">
+                        <p class="text-sm text-slate-700 italic">"This movie was absolutely fantastic! Great acting and plot."</p>
+                        <span class="text-xs text-green-600 font-medium mt-1 block">Positive Review</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">50,000 reviews</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Format</span>
+                            <span class="font-medium">Text + Labels</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Classes</span>
+                            <span class="font-medium">2 (Positive/Negative)</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">Hugging Face</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('imdb')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('imdb')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dataset-card text-dataset card-hover rounded-xl p-6 opacity-0" data-category="text">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">TXT</span>
+                        </div>
+                        <span class="text-sm bg-red-100 text-red-800 px-3 py-1 rounded-full">Question Answering</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">SQuAD 2.0</h3>
+                    <p class="text-slate-600 mb-4">Reading comprehension dataset with questions and answers from Wikipedia articles.</p>
+                    
+                    <div class="mb-4 p-3 bg-slate-50 rounded-lg">
+                        <p class="text-sm text-slate-700 mb-2"><strong>Context:</strong> The Eiffel Tower is located in Paris, France.</p>
+                        <p class="text-sm text-slate-700 mb-1"><strong>Question:</strong> Where is the Eiffel Tower located?</p>
+                        <p class="text-sm text-blue-600"><strong>Answer:</strong> Paris, France</p>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">150,000 Q&A pairs</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Format</span>
+                            <span class="font-medium">Context + Q&A</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Task</span>
+                            <span class="font-medium">Reading Comprehension</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">Hugging Face</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>82%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 82%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('squad')" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('squad')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabular Datasets -->
+                <div class="dataset-card tabular-dataset card-hover rounded-xl p-6 opacity-0" data-category="tabular">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">📊</span>
+                        </div>
+                        <span class="text-sm bg-teal-100 text-teal-800 px-3 py-1 rounded-full">Classification</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Iris Dataset</h3>
+                    <p class="text-slate-600 mb-4">Classic dataset with flower measurements for species classification.</p>
+                    
+                    <div class="mb-4 p-3 bg-slate-50 rounded-lg">
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div>Sepal Length: 5.1cm</div>
+                            <div>Sepal Width: 3.5cm</div>
+                            <div>Petal Length: 1.4cm</div>
+                            <div>Petal Width: 0.2cm</div>
+                        </div>
+                        <span class="text-xs text-blue-600 font-medium mt-2 block">Species: Setosa</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">150 samples</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Features</span>
+                            <span class="font-medium">4 numerical</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Classes</span>
+                            <span class="font-medium">3 (Iris species)</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">sklearn</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>78%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 78%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('iris')" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('iris')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dataset-card tabular-dataset card-hover rounded-xl p-6 opacity-0" data-category="tabular">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">📊</span>
+                        </div>
+                        <span class="text-sm bg-orange-100 text-orange-800 px-3 py-1 rounded-full">Regression</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Boston Housing</h3>
+                    <p class="text-slate-600 mb-4">Housing prices dataset with various features for regression analysis.</p>
+                    
+                    <div class="mb-4 p-3 bg-slate-50 rounded-lg">
+                        <div class="text-xs space-y-1">
+                            <div>CRIM: 0.00632 (crime rate)</div>
+                            <div>RM: 6.575 (rooms per dwelling)</div>
+                            <div>PTRATIO: 15.3 (pupil-teacher ratio)</div>
+                            <div>LSTAT: 4.98 (% lower status population)</div>
+                        </div>
+                        <span class="text-xs text-blue-600 font-medium mt-2 block">Price: $24,000</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">506 samples</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Features</span>
+                            <span class="font-medium">13 numerical</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Target</span>
+                            <span class="font-medium">House price</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">sklearn</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>75%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('boston')" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('boston')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Audio Datasets -->
+                <div class="dataset-card audio-dataset card-hover rounded-xl p-6 opacity-0" data-category="audio">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">🎵</span>
+                        </div>
+                        <span class="text-sm bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">Speech Recognition</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">LibriSpeech</h3>
+                    <p class="text-slate-600 mb-4">Large corpus of read English speech for automatic speech recognition training.</p>
+                    
+                    <div class="mb-4 p-3 bg-slate-50 rounded-lg">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-8 h-8 bg-blue-500 rounded flex items-center justify-center">
+                                <span class="text-white text-xs">🔊</span>
+                            </div>
+                            <span class="text-sm font-medium">Audio Sample</span>
+                        </div>
+                        <p class="text-xs text-slate-600">"The quick brown fox jumps over the lazy dog"</p>
+                        <span class="text-xs text-blue-600 font-medium mt-1 block">Duration: 3.2 seconds</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Size</span>
+                            <span class="font-medium">1,000 hours</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Format</span>
+                            <span class="font-medium">16kHz FLAC</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Speakers</span>
+                            <span class="font-medium">2,338 speakers</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Source</span>
+                            <span class="font-medium">Hugging Face</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Popularity</span>
+                            <span>80%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="stats-bar" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="showDatasetDetails('librispeech')" class="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="loadDataset('librispeech')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Load Sample
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dataset Visualization Section -->
+    <section class="py-20 bg-slate-100" id="visualization-section" style="display: none;">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Dataset Visualization</h2>
+                <p class="text-xl text-slate-600">Interactive exploration of loaded datasets</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div id="dataset-chart" style="width: 100%; height: 400px;"></div>
+                <div id="dataset-info" class="mt-6">
+                    <!-- Dataset info will be populated here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dataset Details Modal -->
+    <div id="dataset-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <h3 id="modal-title" class="text-2xl font-bold text-slate-800"></h3>
+                        <button onclick="closeDatasetModal()" class="text-slate-400 hover:text-slate-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="modal-content" class="p-6">
+                    <!-- Modal content will be dynamically generated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">ML</span>
+                </div>
+                <h3 class="text-xl font-bold">Model Explorer</h3>
+            </div>
+            <p class="text-slate-400 mb-6">Explore the world of pretrained machine learning models and datasets</p>
+            <p class="text-sm text-slate-500">© 2024 ML Model Explorer. Built for demonstration purposes.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dataset data
+        const datasetsData = {
+            'mnist': {
+                name: 'MNIST',
+                category: 'image',
+                type: 'Handwritten Digit Classification',
+                description: 'Large database of handwritten digits used for training image processing systems.',
+                size: '70,000 images',
+                resolution: '28×28 grayscale',
+                classes: '10 (digits 0-9)',
+                source: 'sklearn, TensorFlow, PyTorch',
+                split: '60,000 train, 10,000 test',
+                format: 'PNG images + labels',
+                license: 'Public Domain',
+                year: 1998,
+                creator: 'Yann LeCun et al.',
+                useCases: ['Digit Recognition', 'Image Classification', 'Neural Network Training', 'Computer Vision Basics'],
+                features: ['Simple format', 'Well-balanced classes', 'Clean images', 'Standard benchmark'],
+                challenges: ['Limited complexity', 'Grayscale only', 'Small size', 'Simple patterns']
+            },
+            'cifar10': {
+                name: 'CIFAR-10',
+                category: 'image',
+                type: 'Object Classification',
+                description: 'Dataset of 60,000 color images in 10 classes, with 6,000 images per class.',
+                size: '60,000 images',
+                resolution: '32×32 color',
+                classes: '10 (airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck)',
+                source: 'TensorFlow, PyTorch, Keras',
+                split: '50,000 train, 10,000 test',
+                format: 'PNG images + labels',
+                license: 'MIT License',
+                year: 2009,
+                creator: 'Alex Krizhevsky',
+                useCases: ['Object Classification', 'Computer Vision', 'Deep Learning', 'Transfer Learning'],
+                features: ['Color images', 'Real-world objects', 'Balanced classes', 'Standard benchmark'],
+                challenges: ['Low resolution', 'Small size', 'Complex backgrounds', 'Inter-class similarity']
+            }
+            // Add more dataset details as needed
+        };
+
+        // Initialize animations
+        function initDatasetAnimations() {
+            // Hero animations
+            anime.timeline({
+                easing: 'easeOutExpo',
+                duration: 1000
+            })
+            .add({
+                targets: '#hero-title',
+                opacity: [0, 1],
+                translateY: [50, 0],
+                delay: 500
+            })
+            .add({
+                targets: '#hero-subtitle',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                delay: 200
+            }, '-=800');
+
+            // Dataset cards animation
+            const datasetCards = document.querySelectorAll('.dataset-card');
+            datasetCards.forEach((card, index) => {
+                anime({
+                    targets: card,
+                    opacity: [0, 1],
+                    translateY: [50, 0],
+                    delay: index * 100 + 300,
+                    duration: 800,
+                    easing: 'easeOutExpo'
+                });
+            });
+
+            // Stats bars animation
+            setTimeout(() => {
+                const statsBars = document.querySelectorAll('.stats-bar');
+                statsBars.forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    anime({
+                        targets: bar,
+                        width: width,
+                        duration: 1500,
+                        delay: Math.random() * 500,
+                        easing: 'easeOutExpo'
+                    });
+                });
+            }, 1000);
+        }
+
+        // Filter datasets
+        function filterDatasets(category) {
+            const cards = document.querySelectorAll('.dataset-card');
+            const buttons = document.querySelectorAll('.dataset-category-btn');
+            
+            // Update button states
+            buttons.forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            
+            event.target.classList.remove('bg-slate-100', 'text-slate-600');
+            event.target.classList.add('active', 'bg-blue-600', 'text-white');
+            
+            // Filter cards
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                    anime({
+                        targets: card,
+                        opacity: [0, 1],
+                        scale: [0.9, 1],
+                        duration: 500,
+                        easing: 'easeOutExpo'
+                    });
+                } else {
+                    anime({
+                        targets: card,
+                        opacity: [1, 0],
+                        scale: [1, 0.9],
+                        duration: 300,
+                        easing: 'easeInExpo',
+                        complete: () => {
+                            card.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        }
+
+        // Search datasets
+        function searchDatasets(query) {
+            const cards = document.querySelectorAll('.dataset-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+                const searchQuery = query.toLowerCase();
+                
+                if (title.includes(searchQuery) || description.includes(searchQuery)) {
+                    card.style.display = 'block';
+                    anime({
+                        targets: card,
+                        opacity: [0, 1],
+                        scale: [0.9, 1],
+                        duration: 300,
+                        easing: 'easeOutExpo'
+                    });
+                } else {
+                    anime({
+                        targets: card,
+                        opacity: [1, 0],
+                        scale: [1, 0.9],
+                        duration: 200,
+                        easing: 'easeInExpo',
+                        complete: () => {
+                            card.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        }
+
+        // Show dataset details
+        function showDatasetDetails(datasetId) {
+            const dataset = datasetsData[datasetId];
+            if (!dataset) {
+                showNotification('Dataset details not available', 'warning');
+                return;
+            }
+            
+            const modal = document.getElementById('dataset-modal');
+            const title = document.getElementById('modal-title');
+            const content = document.getElementById('modal-content');
+            
+            title.textContent = dataset.name;
+            
+            content.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-semibold text-slate-800 mb-3">Overview</h4>
+                        <p class="text-slate-600 mb-6">${dataset.description}</p>
+                        
+                        <h4 class="text-lg font-semibold text-slate-800 mb-3">Dataset Information</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Dataset Size</span>
+                                <span class="font-medium">${dataset.size}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Format</span>
+                                <span class="font-medium">${dataset.format}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Data Split</span>
+                                <span class="font-medium">${dataset.split}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">License</span>
+                                <span class="font-medium">${dataset.license}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Year Created</span>
+                                <span class="font-medium">${dataset.year}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Creator</span>
+                                <span class="font-medium">${dataset.creator}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-slate-800 mb-3">Use Cases</h4>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            ${dataset.useCases.map(useCase => 
+                                `<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">${useCase}</span>`
+                            ).join('')}
+                        </div>
+                        
+                        <h4 class="text-lg font-semibold text-slate-800 mb-3">Key Features</h4>
+                        <ul class="list-disc list-inside text-slate-600 mb-6">
+                            ${dataset.features.map(feature => `<li class="mb-1">${feature}</li>`).join('')}
+                        </ul>
+                        
+                        <h4 class="text-lg font-semibold text-slate-800 mb-3">Challenges</h4>
+                        <ul class="list-disc list-inside text-slate-600 mb-6">
+                            ${dataset.challenges.map(challenge => `<li class="mb-1">${challenge}</li>`).join('')}
+                        </ul>
+                        
+                        <div class="flex space-x-4">
+                            <button onclick="loadDataset('${datasetId}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                Load Dataset
+                            </button>
+                            <button onclick="downloadDataset('${datasetId}')" class="border border-slate-300 text-slate-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors">
+                                Download
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            
+            // Animate modal
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [0.9, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        // Close dataset modal
+        function closeDatasetModal() {
+            const modal = document.getElementById('dataset-modal');
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [1, 0.9],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInExpo',
+                complete: () => {
+                    modal.classList.add('hidden');
+                }
+            });
+        }
+
+        // Load dataset (simulation)
+        function loadDataset(datasetId) {
+            showNotification(`Loading ${datasetId} dataset...`, 'info');
+            
+            // Simulate loading delay
+            setTimeout(() => {
+                showVisualization(datasetId);
+                showNotification(`${datasetId} dataset loaded successfully!`, 'success');
+            }, 1500);
+        }
+
+        // Show dataset visualization
+        function showVisualization(datasetId) {
+            const section = document.getElementById('visualization-section');
+            section.style.display = 'block';
+            
+            // Create sample visualization
+            const chart = echarts.init(document.getElementById('dataset-chart'));
+            
+            const option = {
+                title: {
+                    text: `${datasetId.toUpperCase()} Dataset Sample`,
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item'
+                },
+                series: [{
+                    name: 'Class Distribution',
+                    type: 'pie',
+                    radius: '50%',
+                    data: [
+                        {value: 335, name: 'Class A'},
+                        {value: 310, name: 'Class B'},
+                        {value: 234, name: 'Class C'},
+                        {value: 135, name: 'Class D'},
+                        {value: 148, name: 'Class E'}
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+            
+            chart.setOption(option);
+            
+            // Populate dataset info
+            document.getElementById('dataset-info').innerHTML = `
+                <h4 class="text-lg font-semibold text-slate-800 mb-3">Dataset Analysis</h4>
+                <p class="text-slate-600 mb-4">
+                    This visualization shows the class distribution in the ${datasetId} dataset. 
+                    The dataset has been successfully loaded and is ready for analysis.
+                </p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="text-center p-4 bg-slate-50 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600">1,162</div>
+                        <div class="text-sm text-slate-600">Total Samples</div>
+                    </div>
+                    <div class="text-center p-4 bg-slate-50 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600">5</div>
+                        <div class="text-sm text-slate-600">Classes</div>
+                    </div>
+                    <div class="text-center p-4 bg-slate-50 rounded-lg">
+                        <div class="text-2xl font-bold text-purple-600">232</div>
+                        <div class="text-sm text-slate-600">Avg per Class</div>
+                    </div>
+                    <div class="text-center p-4 bg-slate-50 rounded-lg">
+                        <div class="text-2xl font-bold text-orange-600">Balanced</div>
+                        <div class="text-sm text-slate-600">Distribution</div>
+                    </div>
+                </div>
+            `;
+            
+            // Animate section
+            anime({
+                targets: section,
+                opacity: [0, 1],
+                translateY: [50, 0],
+                duration: 500,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        // Download dataset (simulation)
+        function downloadDataset(datasetId) {
+            showNotification(`Downloading ${datasetId} dataset...`, 'info');
+            setTimeout(() => {
+                showNotification(`${datasetId} dataset download started!`, 'success');
+            }, 1000);
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-6 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-medium ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'warning' ? 'bg-yellow-500' :
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            anime({
+                targets: notification,
+                translateX: [300, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutExpo'
+            });
+            
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: [0, 300],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInExpo',
+                    complete: () => {
+                        document.body.removeChild(notification);
+                    }
+                });
+            }, 3000);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initDatasetAnimations();
+            
+            // Search functionality
+            const searchInput = document.getElementById('dataset-search');
+            searchInput.addEventListener('input', function(e) {
+                searchDatasets(e.target.value);
+            });
+        });
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('dataset-modal');
+            if (e.target === modal) {
+                closeDatasetModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDatasetModal();
+            }
+        });
+    </script>
+</body>
+</html>

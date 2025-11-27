@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Model Explorer - Pretrained Models & Datasets</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hero-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .gradient-text { background: linear-gradient(135deg, #0ea5e9, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .neural-bg { 
+            background-image: url('resources/hero-ml.jpg'); 
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed;
+        }
+        .model-card { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .performance-bar {
+            background: linear-gradient(90deg, #0ea5e9, #06b6d4);
+            height: 6px;
+            border-radius: 3px;
+            transition: width 1s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">ML</span>
+                    </div>
+                    <h1 class="text-xl font-bold text-slate-800">Model Explorer</h1>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">Models</a>
+                    <a href="datasets.html" class="text-slate-600 hover:text-blue-600 transition-colors">Datasets</a>
+                    <a href="performance.html" class="text-slate-600 hover:text-blue-600 transition-colors">Performance</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="neural-bg min-h-screen flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-6 py-20">
+            <div class="text-center text-white">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 opacity-0" id="hero-title">
+                    Explore <span class="gradient-text">Pretrained</span><br>
+                    ML Models
+                </h1>
+                <p class="text-xl md:text-2xl text-slate-300 mb-8 max-w-3xl mx-auto opacity-0" id="hero-subtitle">
+                    Discover and compare state-of-the-art pretrained models across computer vision, NLP, and audio processing tasks
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center opacity-0" id="hero-buttons">
+                    <button onclick="scrollToModels()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-colors">
+                        Explore Models
+                    </button>
+                    <a href="datasets.html" class="bg-white/10 hover:bg-white/20 text-white px-8 py-3 rounded-lg font-medium transition-colors backdrop-blur-sm">
+                        Browse Datasets
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model Categories -->
+    <section class="py-20 bg-white" id="models-section">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Choose Your Domain</h2>
+                <p class="text-xl text-slate-600 max-w-2xl mx-auto">
+                    Select a category to explore pretrained models optimized for specific tasks
+                </p>
+            </div>
+
+            <!-- Category Selector -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <button onclick="filterModels('all')" class="category-btn active px-6 py-3 rounded-lg font-medium transition-all bg-blue-600 text-white">
+                    All Models
+                </button>
+                <button onclick="filterModels('cv')" class="category-btn px-6 py-3 rounded-lg font-medium transition-all bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600">
+                    Computer Vision
+                </button>
+                <button onclick="filterModels('nlp')" class="category-btn px-6 py-3 rounded-lg font-medium transition-all bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600">
+                    Natural Language
+                </button>
+                <button onclick="filterModels('audio')" class="category-btn px-6 py-3 rounded-lg font-medium transition-all bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600">
+                    Audio & Speech
+                </button>
+            </div>
+
+            <!-- Model Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="models-grid">
+                <!-- Computer Vision Models -->
+                <div class="model-card cv-model card-hover rounded-xl p-6 opacity-0" data-category="cv">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">CV</span>
+                        </div>
+                        <span class="text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full">Image Classification</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">ResNet-50</h3>
+                    <p class="text-slate-600 mb-4">Deep residual network with 50 layers, excellent for image classification and feature extraction tasks.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">25.6M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Top-1 Accuracy</span>
+                            <span class="font-medium">76.1%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Model Size</span>
+                            <span class="font-medium">98MB</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>76%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 76%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('resnet50')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('resnet50')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <div class="model-card cv-model card-hover rounded-xl p-6 opacity-0" data-category="cv">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">CV</span>
+                        </div>
+                        <span class="text-sm bg-green-100 text-green-800 px-3 py-1 rounded-full">Object Detection</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">YOLOv8</h3>
+                    <p class="text-slate-600 mb-4">Real-time object detection model known for its speed and accuracy in various detection scenarios.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">11.1M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">mAP@0.5</span>
+                            <span class="font-medium">53.9%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Inference Speed</span>
+                            <span class="font-medium">0.4ms</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>85%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('yolov8')" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('yolov8')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <div class="model-card cv-model card-hover rounded-xl p-6 opacity-0" data-category="cv">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">CV</span>
+                        </div>
+                        <span class="text-sm bg-purple-100 text-purple-800 px-3 py-1 rounded-full">Vision Transformer</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Vision Transformer (ViT)</h3>
+                    <p class="text-slate-600 mb-4">Transformer architecture adapted for computer vision tasks, achieving state-of-the-art results.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">86.6M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Top-1 Accuracy</span>
+                            <span class="font-medium">81.8%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Model Size</span>
+                            <span class="font-medium">330MB</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>82%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 82%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('vit')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('vit')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NLP Models -->
+                <div class="model-card nlp-model card-hover rounded-xl p-6 opacity-0" data-category="nlp">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">NLP</span>
+                        </div>
+                        <span class="text-sm bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">Language Model</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">BERT-Base</h3>
+                    <p class="text-slate-600 mb-4">Bidirectional transformer model for natural language understanding and text classification tasks.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">110M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">GLUE Score</span>
+                            <span class="font-medium">79.6%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Model Size</span>
+                            <span class="font-medium">440MB</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>78%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('bert')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('bert')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <div class="model-card nlp-model card-hover rounded-xl p-6 opacity-0" data-category="nlp">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">NLP</span>
+                        </div>
+                        <span class="text-sm bg-red-100 text-red-800 px-3 py-1 rounded-full">Text Generation</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">GPT-3.5</h3>
+                    <p class="text-slate-600 mb-4">Large language model capable of generating human-like text and performing various NLP tasks.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">175B</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">MMLU Score</span>
+                            <span class="font-medium">70.0%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Context Length</span>
+                            <span class="font-medium">4K tokens</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>88%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 88%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('gpt35')" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('gpt35')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <div class="model-card nlp-model card-hover rounded-xl p-6 opacity-0" data-category="nlp">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">NLP</span>
+                        </div>
+                        <span class="text-sm bg-orange-100 text-orange-800 px-3 py-1 rounded-full">Multilingual</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">T5-Base</h3>
+                    <p class="text-slate-600 mb-4">Text-to-text transfer transformer for various NLP tasks including translation and summarization.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">220M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">GLUE Score</span>
+                            <span class="font-medium">83.4%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Model Size</span>
+                            <span class="font-medium">850MB</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>81%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 81%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('t5')" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('t5')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Audio Models -->
+                <div class="model-card audio-model card-hover rounded-xl p-6 opacity-0" data-category="audio">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">🎵</span>
+                        </div>
+                        <span class="text-sm bg-teal-100 text-teal-800 px-3 py-1 rounded-full">Speech Recognition</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Whisper-Base</h3>
+                    <p class="text-slate-600 mb-4">Automatic speech recognition model trained on diverse audio data for robust transcription.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">74M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">WER (LibriSpeech)</span>
+                            <span class="font-medium">5.8%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Model Size</span>
+                            <span class="font-medium">300MB</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>84%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 84%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('whisper')" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('whisper')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <div class="model-card audio-model card-hover rounded-xl p-6 opacity-0" data-category="audio">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">🔊</span>
+                        </div>
+                        <span class="text-sm bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">Audio Classification</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">wav2vec 2.0</h3>
+                    <p class="text-slate-600 mb-4">Self-supervised learning model for speech representation and audio processing tasks.</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Parameters</span>
+                            <span class="font-medium">95M</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">WER (LibriSpeech)</span>
+                            <span class="font-medium">3.4%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Model Size</span>
+                            <span class="font-medium">380MB</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Performance</span>
+                                <span>87%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="performance-bar" style="width: 87%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="showModelDetails('wav2vec')" class="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                        <button onclick="addToComparison('wav2vec')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section class="py-20 bg-slate-100" id="comparison-section" style="display: none;">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Model Comparison</h2>
+                <p class="text-xl text-slate-600">Compare selected models side by side</p>
+            </div>
+            <div id="comparison-table" class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <!-- Comparison table will be dynamically generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Model Details Modal -->
+    <div id="model-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <h3 id="modal-title" class="text-2xl font-bold text-slate-800"></h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="modal-content" class="p-6">
+                    <!-- Modal content will be dynamically generated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">ML</span>
+                </div>
+                <h3 class="text-xl font-bold">Model Explorer</h3>
+            </div>
+            <p class="text-slate-400 mb-6">Explore the world of pretrained machine learning models and datasets</p>
+            <p class="text-sm text-slate-500">© 2024 ML Model Explorer. Built for demonstration purposes.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
